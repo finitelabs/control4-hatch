@@ -1,6 +1,6 @@
 # DriverCentral images
 
-Marketing images for the Hatch DriverCentral listing (no product number yet). Each banner and photo is an HTML page rendered to PNG, and the rendered PNGs sit next to their sources. The product card comes from `make icons`.
+Marketing images for the Hatch DriverCentral listing (product 1009). Each banner and photo is an HTML page rendered to PNG, and the rendered PNGs sit next to their sources. The product card comes from `make icons`.
 
 | Path | Size | Used for |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Marketing images for the Hatch DriverCentral listing (no product number yet). Ea
 | `banners/launch-post-2400x1200` | 2400x1200 | Launch posts (c4forums, Reddit, Discord) |
 | `banners/facts-strip-2400x136` | 2400x136 | The first image in the listing's description: four facts in a row, three-quarters of the width, on a transparent background. Put it in a plain paragraph in the description, not a heading, which adds its own spacing |
 | `product-card-300x300.png` | 300x300 | The listing's product card, written by `make icons` from `resources/Driver Icons.sketch` |
+| `photos/1-...` to `photos/4-...` | 2000x2000 | Listing photos, uploaded in number order |
 
 `assets/` holds what the pages share: the Finite Labs logo, `scene.js`, which draws the banners' art, and Hatch's logo as `brand-mark.png`: `logos/png/hatch-logo_navy.png` from Hatch's press kit (the Download Media Kit link on https://www.hatch.co/about-us), with only its transparent margin trimmed. The kit has no logo for dark backgrounds (its `hatch-logo_rev` files are the same navy art), so the banners show it on a light hub. Hatch publishes no rules for other companies; its terms (https://www.hatch.co/terms, section 4) reserve its trademarks.
 
@@ -39,3 +40,5 @@ Every photo is `photos/frame.html` around one screenshot from `photos/sources/`.
 The DriverCentral viewer hides about the bottom 15% of a square photo until the popup is scrolled, so the frame keeps everything above that line (`SAFE` in `frame.html`).
 
 Take the screenshots from the DriverCentral build, never from the source pages, with demo data that is plainly fictional (a made-up vendor and model, a locally administered address). Retake a screenshot when the view it shows changes, then rerender.
+
+The screenshots come from Composer on the dev controller running the DriverCentral build, signed in to a real Hatch account, since Hatch has no local API to stand in for. The account email, the device list, the favorite's name and every device name except Master Bedroom are blurred. In the Connections and Programming trees the project name and every item outside the Hatch room are blurred.

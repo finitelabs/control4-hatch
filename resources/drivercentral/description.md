@@ -15,7 +15,8 @@ account, with no extra bridge or hub.
 
 - The sound machine as a listening source in its room, with no amplifier needed
 - Sounds and favorites to browse and play, with cover art, volume and mute
-- The night light as a Control4 light with brightness and full color
+- The night light as a Control4 light with brightness and full color, ready for
+  Control4 load groups
 - One Hatch account connection shared by every device and room
 - Every device on the account found automatically
 - Play Sound, Play Favorite and Stop commands, and Started Playing and Stopped
@@ -37,12 +38,13 @@ room, with now playing, volume and mute.
 ### Hatch Night Light
 
 Presents a device's night light as a standard Control4 light with on, off,
-brightness and full color.
+brightness and full color, and it joins Control4 load groups.
 
 ### Hatch Volume
 
 Presents a device's sound machine volume as a Control4 dimmer, for integrations
-that only control lights. Turning it on plays a chosen sound or favorite.
+that only control lights. Turning it on plays a chosen sound or favorite,
+and it joins Control4 load groups.
 
 ## System requirements
 
