@@ -46,10 +46,6 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 
 ## v20261129 - 2026-11-29
 
-### Changed
-
-- Changed the account driver's file name to `hatch_account.c4z`
-
 ### Fixed
 
 - Fixed the account driver's Devices help text to name the current companion
