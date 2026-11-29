@@ -18,6 +18,32 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
+<!-- #ifdef DRIVERCENTRAL -->
+
+## v20261129 - 2026-11-29
+
+### Added
+
+- Added the Hatch drivers for Hatch Rest+ and Restore sleep devices
+- Added the sound machine as a listening source in its room, with sounds and
+  favorites to browse and play, cover art, volume and mute
+- Added the night light as a Control4 light with brightness, full color and
+  Control4 load groups
+- Added the Hatch Volume, which shows the sound machine's volume as a dimmer for
+  integrations that only control lights
+- Added Play Sound, Play Favorite and Stop commands, and Started Playing and
+  Stopped Playing events, for programming
+- Added one Hatch account connection shared by every device, with each device on
+  the account found automatically
+- Added live updates when a sound, volume or light changes in the Hatch app or
+  on the device
+- Added a Support Code property, Cloud Monitoring and a Diagnostics Snapshot
+  action
+
+<!-- #endif -->
+
+<!-- #ifndef DRIVERCENTRAL -->
+
 ## v20261127 - 2026-11-27
 
 ### Added
@@ -157,3 +183,5 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Added cover art on the now-playing card and in the browse lists, for sounds
   and favorites.
 - Added support for Rest+ and Restore, including Restore's own sounds.
+
+<!-- #endif -->
