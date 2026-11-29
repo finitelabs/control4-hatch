@@ -30,7 +30,7 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Added the night light as a Control4 light with brightness, full color and
   Control4 load groups
 - Added the Hatch Volume, which shows the sound machine's volume as a dimmer for
-  integrations that only control lights
+  interfaces without Control4 media support, such as Apple Home
 - Added Play Sound, Play Favorite and Stop commands, and Started Playing and
   Stopped Playing events, for programming
 - Added one Hatch account connection shared by every device, with each device on
@@ -43,6 +43,13 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 <!-- #endif -->
 
 <!-- #ifndef DRIVERCENTRAL -->
+
+## v20261129 - 2026-11-29
+
+### Fixed
+
+- Fixed the account driver's Devices help text to name the current companion
+  drivers
 
 ## v20261127 - 2026-11-27
 
