@@ -84,7 +84,7 @@
         <type>STRING</type>
         <default/>
         <readonly>true</readonly>
-        <description>Discovered Hatch devices. Bind the companion drivers (Hatch Sound Machine, Hatch Light) to these device connections.</description>
+        <description>Discovered Hatch devices. Bind the companion drivers (Hatch Sound Machine, Hatch Night Light, Hatch Volume) to these device connections.</description>
       </property>
       <property>
         <name>Driver Settings</name>

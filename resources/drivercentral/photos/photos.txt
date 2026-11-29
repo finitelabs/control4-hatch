@@ -1,2 +1,7 @@
 # <output name>|<query>: one listing photo per line, in upload order. README.md lists the fields.
-# 1-overview|img=overview.png&fit=1&t=Title%20of%20the%20photo&s=One%20sentence%20on%20what%20it%20shows.
+1-sounds|img=x4-sounds-crop.png&fit=1&t=Sounds%20and%20favorites&s=Browse%20and%20play%20every%20Hatch%20sound%20and%20favorite%20from%20a%20Control4%20Navigator.
+2-now-playing|img=x4-now-playing-crop.png&fit=1&t=A%20listening%20source%20in%20its%20room&s=Now%20playing%2C%20volume%20and%20mute%2C%20like%20any%20other%20Control4%20source.
+3-night-light|img=x4-night-light-crop.png&fit=1&t=Night%20light&s=A%20Control4%20light%20with%20brightness%20and%20full%20color.
+4-device-connections|img=composer-connections-crop.png&fit=1&t=One%20account%2C%20every%20device&s=The%20account%20driver%20finds%20each%20Hatch%20device.%20Bind%20the%20sound%20machine%2C%20night%20light%20and%20volume%20drivers%20to%20it.
+5-programming|img=composer-programming-crop.png&fit=1&t=Programming&s=Play%20Sound%2C%20Play%20Favorite%20and%20Stop%20commands%2C%20and%20Started%20Playing%20and%20Stopped%20Playing%20events.
+6-account-setup|img=composer-account-crop.png&fit=1&t=Setup&s=Enter%20your%20Hatch%20email%20and%20password.%20The%20driver%20connects%20and%20lists%20your%20devices.
