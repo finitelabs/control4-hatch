@@ -42,9 +42,10 @@ brightness and full color, and it joins Control4 load groups.
 
 ### Hatch Volume
 
-Presents a device's sound machine volume as a Control4 dimmer, for integrations
-that only control lights. Turning it on plays a chosen sound or favorite, and it
-joins Control4 load groups.
+Only for interfaces that don't support Control4 media, such as Apple Home. It
+presents a device's sound machine volume as a dimmer, and turning it on plays a
+chosen sound or favorite. Control4 Navigators don't need it, since the Hatch
+Sound Machine already has its own volume control.
 
 ## System requirements
 
