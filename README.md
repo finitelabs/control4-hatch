@@ -237,6 +237,13 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
+## v20261129 - 2026-11-29
+
+### Fixed
+
+- Fixed the account driver's Devices help text to name the current companion
+  drivers
+
 ## v20261127 - 2026-11-27
 
 ### Added
