@@ -39,6 +39,6 @@ Every photo is `photos/frame.html` around one screenshot from `photos/sources/`.
 
 The DriverCentral viewer hides about the bottom 15% of a square photo until the popup is scrolled, so the frame keeps everything above that line (`SAFE` in `frame.html`).
 
-Take the screenshots from the DriverCentral build, never from the source pages, with demo data that is plainly fictional (a made-up vendor and model, a locally administered address). Retake a screenshot when the view it shows changes, then rerender.
+Take the screenshots from the DriverCentral build, never from the source pages. Retake a screenshot when the view it shows changes, then rerender.
 
-The screenshots come from Composer on the dev controller running the DriverCentral build, signed in to a real Hatch account, since Hatch has no local API to stand in for. The account email, the device list, the favorite's name and every device name except Master Bedroom are blurred. In the Connections and Programming trees the project name and every item outside the Hatch room are blurred.
+The screenshots come from Composer on the dev controller running the DriverCentral build, signed in to a real Hatch account, since Hatch has no local API for a mock device to stand in for, so plainly fictional demo data isn't possible here. The account email, the device list, the favorite's name and every device name except Master Bedroom are blurred. In the Connections and Programming trees the project name and every item outside the Hatch room are blurred.

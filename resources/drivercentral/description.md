@@ -43,8 +43,8 @@ brightness and full color, and it joins Control4 load groups.
 ### Hatch Volume
 
 Presents a device's sound machine volume as a Control4 dimmer, for integrations
-that only control lights. Turning it on plays a chosen sound or favorite,
-and it joins Control4 load groups.
+that only control lights. Turning it on plays a chosen sound or favorite, and it
+joins Control4 load groups.
 
 ## System requirements
 
