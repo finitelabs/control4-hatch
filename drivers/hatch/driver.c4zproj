@@ -1,4 +1,10 @@
+<!-- DriverCentral gives each .c4z file name to one developer, and hatch.c4z isn't ours there.
+     OSS keeps hatch.c4z so existing installs keep updating by name. -->
+<!-- #ifdef DRIVERCENTRAL -->
+<Driver type="c4z" name="hatch_account" squishLua="true">
+<!-- #else -->
 <Driver type="c4z" name="hatch" squishLua="true">
+<!-- #endif -->
   <Items>
     <Item type="dir" c4zDir="www" name="www" recurse="true" exclude="false"/>
     <Item type="file" name="driver.lua"/>
