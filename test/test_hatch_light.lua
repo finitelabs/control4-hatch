@@ -28,6 +28,11 @@ local BENIGN = {
 }
 
 local HERE = debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"
+do
+  local f = assert(io.open(HERE .. "../drivers/hatch_light/driver.xml", "rb"))
+  ShimSetCapabilities(require("c4_fixtures").capabilities(f:read("*a")))
+  f:close()
+end
 local PROXY, COORD = 5001, 5002
 
 local configInfo = C4.GetDriverConfigInfo
@@ -445,13 +450,11 @@ proxy("GET_LIGHT_LEVEL")
 T.differs("Get Light Level while the account is stopped: unanswered", R_GET_LEVEL)
 T.eq("Get Light Level while the account is stopped: the level the light keeps", answers(), { "100" })
 
-T.section("the build declares only what the night light does")
+T.section("driver.xml declares only what the night light does")
 do
-  local made = require("lib.light").made
-  local caps = {}
-  for _, row in ipairs(require("lib.light.caps").static(made[#made].profile)) do
-    caps[row.key] = row.value
-  end
+  local f = assert(io.open(HERE .. "../drivers/hatch_light/driver.xml", "rb"))
+  local caps = require("c4_fixtures").capabilities(f:read("*a"))
+  f:close()
   for _, name in ipairs({ "dimmer", "set_level", "supports_target", "on_off", "supports_color" }) do
     T.eq(name .. " is True", caps[name], "True")
   end

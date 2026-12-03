@@ -17,6 +17,11 @@ local Color = require("lib.light.color")
 local release = require("hatch_v20261111_proxies").nightLight
 
 local HERE = debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"
+do
+  local f = assert(io.open(HERE .. "../drivers/hatch_light/driver.xml", "rb"))
+  ShimSetCapabilities(F.capabilities(f:read("*a")))
+  f:close()
+end
 local COORD = 5002
 
 local configInfo = C4.GetDriverConfigInfo

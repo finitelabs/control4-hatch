@@ -161,9 +161,7 @@ local volume = VolumeAdapter:new({ send = entityCommand, refresh = refresh, targ
 --- @type LightProfile
 local PROFILE = {
   api = Light.API,
-  dims = true,
   known = true,
-  loadGroups = true,
 }
 
 local light = Light.new(volume, PROFILE)

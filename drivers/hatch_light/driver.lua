@@ -51,10 +51,7 @@ local nightLight = LightAdapter:new({ send = entityCommand, refresh = refresh })
 --- @type LightProfile
 local PROFILE = {
   api = Light.API,
-  dims = true,
-  color = true,
   known = true,
-  loadGroups = true,
 }
 
 local light = Light.new(nightLight, PROFILE)

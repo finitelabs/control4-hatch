@@ -27,6 +27,11 @@ local BENIGN = {
 }
 
 local HERE = debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"
+do
+  local f = assert(io.open(HERE .. "../drivers/hatch_volume/driver.xml", "rb"))
+  ShimSetCapabilities(require("c4_fixtures").capabilities(f:read("*a")))
+  f:close()
+end
 local PROXY, COORD = 5001, 5002
 
 local configInfo = C4.GetDriverConfigInfo
@@ -205,13 +210,11 @@ T.eq("a volume set at the level it plays at, so the favorite plays on", bodies()
 report(false, 20)
 Properties["Turn On Plays"] = ""
 
-T.section("the build declares only what the volume does")
+T.section("driver.xml declares only what the volume does")
 do
-  local made = require("lib.light").made
-  local caps = {}
-  for _, row in ipairs(require("lib.light.caps").static(made[#made].profile)) do
-    caps[row.key] = row.value
-  end
+  local f = assert(io.open(HERE .. "../drivers/hatch_volume/driver.xml", "rb"))
+  local caps = require("c4_fixtures").capabilities(f:read("*a"))
+  f:close()
   for _, name in ipairs({ "dimmer", "set_level", "supports_target", "on_off" }) do
     T.eq(name .. " is True", caps[name], "True")
   end
