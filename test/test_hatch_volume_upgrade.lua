@@ -16,6 +16,11 @@ local Fake = require("light_proxy_fake")
 local release = require("hatch_v20261111_proxies").volume
 
 local HERE = debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"
+do
+  local f = assert(io.open(HERE .. "../drivers/hatch_volume/driver.xml", "rb"))
+  ShimSetCapabilities(F.capabilities(f:read("*a")))
+  f:close()
+end
 local COORD = 5002
 
 local configInfo = C4.GetDriverConfigInfo
