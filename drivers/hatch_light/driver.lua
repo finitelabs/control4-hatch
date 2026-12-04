@@ -50,7 +50,7 @@ local nightLight = LightAdapter:new({ send = entityCommand, refresh = refresh })
 --- resumes the device's own level.
 --- @type LightProfile
 local PROFILE = {
-  api = Light.API,
+  api = 2,
   known = true,
 }
 

@@ -160,7 +160,7 @@ local volume = VolumeAdapter:new({ send = entityCommand, refresh = refresh, targ
 --- device's own volume.
 --- @type LightProfile
 local PROFILE = {
-  api = Light.API,
+  api = 2,
   known = true,
 }
 
