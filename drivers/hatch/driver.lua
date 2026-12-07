@@ -690,15 +690,17 @@ function OnDriverInit()
   log:setLogName(C4:GetDeviceData(C4:GetDeviceID(), "name"))
   log:setLogLevel(Properties["Log Level"])
   log:setLogMode(Properties["Log Mode"])
-  -- Clear stale WebSocket binding addresses left over from previous driver runs.
+  -- Free stale WebSocket binding addresses left over from previous driver runs.
   -- WebSocket:delete() frees its 6100-6199 binding on a 3-second timer, but
   -- OnDriverDestroyed runs KillAllTimers() which cancels that timer, so an
-  -- address can leak across an update/reload. Clear the address only (do NOT
-  -- NetDisconnect): NetDisconnect fires each stale binding's OFFLINE handler,
-  -- which drives its orphaned socket object into a reconnect and re-grabs a
-  -- binding. (Same fix as home_connect.)
+  -- address can leak across an update/reload. An empty host frees it: Director
+  -- refills an address cleared any other way, and unlike NetDisconnect it fires
+  -- no OFFLINE handler.
   for i = 6100, 6199 do
-    pcall(C4.SetBindingAddress, C4, i, "")
+    local address = C4:GetBindingAddress(i)
+    if address ~= nil and address ~= "" then
+      pcall(C4.CreateNetworkConnection, C4, i, "")
+    end
   end
   log:trace("OnDriverInit()")
 
