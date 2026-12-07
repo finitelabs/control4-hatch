@@ -1,6 +1,7 @@
 -- The Hatch driver's companions while the account has lost its connection to Hatch: one that asks for its state or
 -- is bound is told the account is disconnected, not the last state, which it would show as live; and a Hatch Volume
--- On that plays a favorite, which cannot go out, tells it no level. Connected, both are answered with state.
+-- On that plays a favorite, which cannot go out, tells it no level. Connected, both are answered with state. A start
+-- frees the WebSocket binding addresses an earlier run left set.
 --
 -- Run from the driver root:
 --   make test
@@ -82,8 +83,12 @@ Properties["Automatic Updates"] = "Off"
 Properties["Connection Status"] = ""
 Properties["Driver Status"] = ""
 Properties["Devices"] = ""
+-- Left set by the last run, as a WebSocket binding whose release timer died with it.
+C4:CreateNetworkConnection(6100, "192.0.2.10")
+C4:CreateNetworkConnection(6199, "192.0.2.11")
 ShimDofileBuild(HERE .. "../drivers/hatch/driver.lua", "oss")
 OnDriverInit()
+local freed = { C4:GetBindingAddress(6100), C4:GetBindingAddress(6199) }
 OnDriverLateInit("DIT_ADDED")
 live.onShadow("thing-1", SHADOW)
 
@@ -129,6 +134,9 @@ local function playFavorite()
   local body = SerializeSafe({ command = "on", favoriteId = FAVORITE.id })
   ReceivedFromProxy(binding("HATCH_VOLUME"), "ENTITY_COMMAND", { body = body })
 end
+
+T.section("A start frees the WebSocket binding addresses an earlier run left")
+T.eq("from 6100 through to 6199", freed, { "", "" })
 
 T.section("Connected, a companion is told the device's state")
 do
