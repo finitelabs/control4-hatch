@@ -18,16 +18,23 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
-<!-- #ifdef OSS -->
-
 ## Unreleased
 
 ### Fixed
+
+- Fixed brightness changes on the Hatch night light losing their fade when its
+  default color rate differed from its default brightness rate.
+- Fixed keypad buttons linked to the Hatch night light keeping their old LED
+  colors after the colors were changed in Composer.
+
+<!-- #ifdef OSS -->
 
 - Fixed the Prerelease Update Channel installing an older release when a newer
   beta was out.
 - Fixed Update Drivers going back to an older release after Update Channel was
   set to Production.
+- Fixed a failed driver update leaving the driver file empty or cut short. The
+  old driver file now stays in place.
 
 <!-- #endif -->
 
