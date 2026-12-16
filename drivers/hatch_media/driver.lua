@@ -147,6 +147,28 @@ local function selectAudioIn(rooms)
   end
 end
 
+--- Set while takeOwnRoom runs. Its ROOM_OFF turns off every device the room
+--- used since it came on, the Hatch too, before the send returns; stopping then
+--- would end a play the Hatch Volume already sent.
+local takingRoom = false
+
+--- Take this driver's own room, as a Navigator pick does, for a start Control4
+--- asked for with no room named. An offline Hatch can't play, so it takes nothing.
+local function takeOwnRoom()
+  local room = tonumber(C4:RoomGetId())
+  if not room or state.online == false then
+    return
+  end
+  -- A yield still open from the last source would keep the next stop from
+  -- releasing the room.
+  endYield()
+  if tostring(C4:GetDeviceVariable(room, ROOM_VAR_SELECTED_DEVICE)) ~= tostring(C4:GetProxyDevices()) then
+    takingRoom = true
+    selectAudioIn({ room })
+    takingRoom = false
+  end
+end
+
 --- Stop playback when the room's audio moves to another source, so whichever
 --- source was picked last is the one playing.
 local function watchRoomSelection()
@@ -464,7 +486,7 @@ local function applyState(tParams)
   elseif nowPlaying and not wasPlaying then
     C4:FireEvent("Started Playing")
     -- The device started itself, so only claim a free room. Taking one sends
-    -- ROOM_OFF, which stays reserved for the user picking the Hatch in Control4.
+    -- ROOM_OFF, which stays reserved for a start Control4 asked for.
     if selected == "0" and roomIsFree(room) then
       selectAudioIn({ room })
     end
@@ -589,6 +611,14 @@ function ReceivedFromProxy(idBinding, strCommand, tParams)
   if idBinding == COORD_BINDING then
     if strCommand == "UPDATE_STATE" then
       applyState(tParams)
+    elseif strCommand == "TAKE_ROOM" then
+      -- The Hatch Volume started playback. Its play is on the way, so a stop
+      -- still being reported must not release the room.
+      setIntent(true)
+      takeOwnRoom()
+    elseif strCommand == "EXPECT_STOP" then
+      -- The Hatch Volume stopped playback.
+      setIntent(false)
     elseif strCommand == "UPDATE_DISCONNECT" then
       -- Mark the cached state unreachable rather than only relabeling the
       -- property. Left alone it keeps feeding the now-playing card and the
@@ -629,7 +659,9 @@ function ReceivedFromProxy(idBinding, strCommand, tParams)
     end
     return
   elseif strCommand == "STOP" or strCommand == "PAUSE" or strCommand == "OFF" then
-    entityCommand({ command = "stop" })
+    if not takingRoom then
+      entityCommand({ command = "stop" })
+    end
     return
   elseif strCommand == "SET_VOLUME_LEVEL" then
     local level = tonumber(tParams.LEVEL or tParams.Volume or tParams.VOLUME)
@@ -713,6 +745,7 @@ end
 function EC.Play_Sound(params)
   local sound = params and params.Sound and soundsByTitle[params.Sound]
   if sound then
+    takeOwnRoom()
     entityCommand({ command = "play", soundId = sound.id })
   end
 end
@@ -720,6 +753,7 @@ end
 function EC.Play_Favorite(params)
   local favorite = Favorites.byLabel(favorites, params and params.Favorite)
   if favorite then
+    takeOwnRoom()
     entityCommand({ command = "favorite", favoriteId = favorite.id })
   end
 end

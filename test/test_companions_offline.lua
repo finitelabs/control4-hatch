@@ -1,7 +1,8 @@
 -- The Hatch driver's companions while the account has lost its connection to Hatch: one that asks for its state or
 -- is bound is told the account is disconnected, not the last state, which it would show as live; and a Hatch Volume
--- On that plays a favorite, which cannot go out, tells it no level. Connected, both are answered with state. A start
--- frees the WebSocket binding addresses an earlier run left set.
+-- On that plays a favorite, which cannot go out, tells it no level. Connected, both are answered with state. A Hatch
+-- Volume On that plays something tells the sound machine to take its room. A start frees the WebSocket binding addresses
+-- an earlier run left set.
 --
 -- Run from the driver root:
 --   make test
@@ -29,7 +30,7 @@ local SHADOW = {
 }
 
 Api.fetchSounds = function()
-  return deferred.new():resolve({ { id = 3, title = "Rain" } })
+  return deferred.new():resolve({ { id = 3, title = "Rain", url = "https://example.test/rain.wav" } })
 end
 Api.fetchSoundArtwork = function()
   return deferred.new():resolve({})
@@ -135,6 +136,19 @@ local function playFavorite()
   ReceivedFromProxy(binding("HATCH_VOLUME"), "ENTITY_COMMAND", { body = body })
 end
 
+--- What the sound machine is told to expect while a Hatch Volume command runs, besides state.
+local function expects(body)
+  local from = #told
+  ReceivedFromProxy(binding("HATCH_VOLUME"), "ENTITY_COMMAND", { body = SerializeSafe(body) })
+  local out = {}
+  for i = from + 1, #told do
+    if told[i].id == binding("HATCH_MEDIA") and told[i].command ~= "UPDATE_STATE" then
+      out[#out + 1] = told[i].command
+    end
+  end
+  return table.concat(out, ", ")
+end
+
 T.section("A start frees the WebSocket binding addresses an earlier run left")
 T.eq("from 6100 through to 6199", freed, { "", "" })
 
@@ -145,6 +159,15 @@ do
   local before = published
   T.eq("a favorite's level at once", toldTo("HATCH_VOLUME", playFavorite), "online=true on=true level=50")
   T.eq("and the favorite goes out", published, before + 1)
+end
+
+T.section("A Hatch Volume tells the sound machine what it started or stopped")
+do
+  T.eq("a favorite", expects({ command = "on", favoriteId = FAVORITE.id }), "TAKE_ROOM")
+  T.eq("a sound", expects({ command = "on", soundId = 3, brightness = 40 }), "TAKE_ROOM")
+  T.eq("a sound the device doesn't have", expects({ command = "on", soundId = 99, brightness = 40 }), "")
+  T.eq("a volume change", expects({ command = "setBrightness", brightness = 40 }), "")
+  T.eq("an off", expects({ command = "off" }), "EXPECT_STOP")
 end
 
 T.section("Once the connection drops, a companion is told the account is disconnected")
@@ -163,6 +186,8 @@ do
   local before = published
   T.eq("a favorite that cannot go out shows no level", toldTo("HATCH_VOLUME", playFavorite), "")
   T.eq("and nothing is published", published, before)
+  T.eq("nor does it take the room", expects({ command = "on", favoriteId = FAVORITE.id }), "")
+  T.eq("and an off says nothing", expects({ command = "off" }), "")
 end
 
 T.section("A connection the driver restarts itself tells a companion it is disconnected while it comes up")
