@@ -271,6 +271,15 @@ local function handleMediaCommand(thing, body)
   end
 end
 
+--- Have the sound machine take its room for a start it didn't send, which its
+--- next state can't tell from one on the device.
+local function takeRoom(thing)
+  local binding = bindings:getDynamicBinding(NS_MEDIA, thing)
+  if binding then
+    SendToProxy(binding.bindingId, "TAKE_ROOM", {}, "NOTIFY")
+  end
+end
+
 --- Volume-as-a-dimmer commands. Brightness maps straight to volume, on/off to
 --- play and stop. Setting brightness never starts playback: the Hatch accepts a
 --- volume change while stopped, so the level can be staged beforehand.
@@ -286,6 +295,7 @@ local function handleVolumeCommand(thing, body)
       if not control(thing, Device.playFavorite(body.favoriteId)) then
         return
       end
+      takeRoom(thing)
       -- Show the favorite's level now rather than waiting for the device to
       -- echo it, so the slider does not sit at the old value. The next shadow
       -- update confirms it.
@@ -313,7 +323,9 @@ local function handleVolumeCommand(thing, body)
       local soundId = body.soundId or state.soundId
       local sound = soundId and (catalog.soundsById or {})[tostring(soundId)]
       if sound then
-        control(thing, Device.playSound(sound, level and level > 0 and level or nil))
+        if control(thing, Device.playSound(sound, level and level > 0 and level or nil)) then
+          takeRoom(thing)
+        end
       elseif level and level > 0 then
         control(thing, Device.setVolume(level))
       end

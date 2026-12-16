@@ -128,6 +128,10 @@ this way.
 | Sound machine stops             | The load turns off                                        |
 | Volume changed on the Hatch     | Brightness follows                                        |
 
+Turning the dimmer on also takes the Hatch Sound Machine's room, as choosing the
+Hatch in Control4 does. If another source is on in that room, the room is turned
+off first.
+
 `Turn On Plays` defaults to the first favorite, since a favorite is the only
 self-contained answer to what turning the dimmer on should start: it carries its
 own sound, volume and color.

@@ -77,6 +77,9 @@ endpoint, so no external amplifier or matrix is required.
   room
 - Now-playing, stop, and volume in the standard Control4 listening session
 - Play Sound, Play Favorite, and Stop programming commands
+- Takes the room from another source when started from Control4, and stops when
+  another source is selected. A start in the Hatch app or on the device leaves a
+  room in use alone
 - Real-time playback and volume synchronization with the Hatch device through
   the account driver
 
@@ -208,6 +211,10 @@ The driver adds these commands for use in Composer programming:
 
 > **Note:** The Sound and Favorite lists are populated from the device's own
 > catalog once the account driver has connected and discovered the device.
+
+> **Note:** Play Sound and Play Favorite take the room the way choosing the
+> Hatch in Control4 does. If another source is on in the room, the room is
+> turned off first.
 
 Volume, mute, and transport are also available through the standard room audio
 and media session controls, so they do not need dedicated programming commands.

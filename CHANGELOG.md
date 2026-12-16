@@ -18,11 +18,15 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
-<!-- #ifdef OSS -->
-
 ## Unreleased
 
 ### Fixed
+
+- Fixed starting the sound machine from programming or the Hatch Volume leaving
+  another source on in the room. It now takes the room, as picking it in
+  Control4 does.
+
+<!-- #ifdef OSS -->
 
 - Fixed the Prerelease Update Channel installing an older release when a newer
   beta was out.
