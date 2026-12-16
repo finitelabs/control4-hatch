@@ -22,6 +22,10 @@ end
 C4.GetProxyDevices = function()
   return PROXY
 end
+-- The amplifier child isn't resolved, so nothing is hidden.
+C4.GetBoundPartner = function()
+  return 0
+end
 C4.GetDeviceVariable = function(_self, _dev, var)
   return roomVars[var] or "0"
 end
