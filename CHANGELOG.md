@@ -25,6 +25,8 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Fixed starting the sound machine from programming or the Hatch Volume leaving
   another source on in the room. It now takes the room, as picking it in
   Control4 does.
+- Fixed lights moved to a room without a Hatch staying hidden there in a project
+  with the Hatch Sound Machine.
 
 <!-- #ifdef OSS -->
 

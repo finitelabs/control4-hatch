@@ -599,6 +599,40 @@ function Navigator:PlayFavorite(_idBinding, _seq, args)
   end
 end
 
+--- Rooms the amplifier child has been hidden in, or found hidden in, since the
+--- driver started.
+local amplifierHiddenIn = {}
+
+--- Hide the amplifier child from Navigator. Binding its Audio End-Point to a
+--- room makes that room list it as an audio source alongside the real one; no
+--- driver capability suppresses that (hide_in_list_nav, allow_as_path_source and
+--- audiosource were all tested), so it is hidden at runtime. The driver isn't
+--- told of that binding, so every state looks for a room bound since.
+---
+--- Only a room that lists it is told: a told room also stores whether each light
+--- in the project shows there, which hides a light moved to it later.
+local function hideAmplifierFromNavigators()
+  local ampId = C4:GetBoundPartner(C4:GetDeviceID(), AMP_PROXY, "AVSWITCH")
+  if not ampId or ampId == 0 then
+    log:debug("Amplifier child not resolved yet; nothing to hide")
+    return
+  end
+  for roomId in pairs(C4:GetBoundConsumerDevices(ampId, tonumber(AUDIO_OUTPUT)) or {}) do
+    if not amplifierHiddenIn[roomId] then
+      local listed = tostring(C4:SendUIRequest(roomId, "GET_LISTEN_DEVICES", {}))
+      if listed:find(string.format("<id>%d</id>", ampId), 1, true) then
+        C4:SendToDevice(roomId, "SET_DEVICE_HIDDEN_STATE", {
+          PROXY_GROUP = "ALL",
+          DEVICE_ID = ampId,
+          IS_HIDDEN = true,
+        })
+        log:info("Hid amplifier child (device %s) in room %s", tostring(ampId), tostring(roomId))
+      end
+      amplifierHiddenIn[roomId] = true
+    end
+  end
+end
+
 --------------------------------------------------------------------------------
 -- Proxy command dispatch
 --------------------------------------------------------------------------------
@@ -611,6 +645,7 @@ function ReceivedFromProxy(idBinding, strCommand, tParams)
   if idBinding == COORD_BINDING then
     if strCommand == "UPDATE_STATE" then
       applyState(tParams)
+      hideAmplifierFromNavigators()
     elseif strCommand == "TAKE_ROOM" then
       -- The Hatch Volume started playback. Its play is on the way, so a stop
       -- still being reported must not release the room.
@@ -777,30 +812,6 @@ function OnDriverInit()
   log:setLogLevel(Properties["Log Level"])
   log:setLogMode(Properties["Log Mode"])
   log:trace("OnDriverInit()")
-end
-
---- Hide the amplifier child from every Navigator. It holds the room's
---- AUDIO_SELECTION binding, which is what makes Control4 list it as an audio
---- source alongside the real one; no driver capability suppresses that
---- (hide_in_list_nav, allow_as_path_source and audiosource were all tested), so
---- it is hidden at runtime. Runs every init: a re-add mints a new device id.
-local function hideAmplifierFromNavigators()
-  local ampId = C4:GetBoundPartner(C4:GetDeviceID(), AMP_PROXY, "AVSWITCH")
-  if not ampId or ampId == 0 then
-    log:debug("Amplifier child not resolved yet; nothing to hide")
-    return
-  end
-  local rooms = C4:GetDevicesByC4iName("roomdevice.c4i") or {}
-  local count = 0
-  for roomId, _ in pairs(rooms) do
-    C4:SendToDevice(roomId, "SET_DEVICE_HIDDEN_STATE", {
-      PROXY_GROUP = "ALL",
-      DEVICE_ID = ampId,
-      IS_HIDDEN = true,
-    })
-    count = count + 1
-  end
-  log:info("Hid amplifier child (device %s) from %d navigator room(s)", tostring(ampId), count)
 end
 
 function OnDriverLateInit()

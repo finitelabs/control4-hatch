@@ -45,6 +45,10 @@ end
 function C4:GetProxyDevices()
   return HATCH
 end
+-- The amplifier child isn't resolved, so nothing is hidden.
+function C4:GetBoundPartner()
+  return 0
+end
 function C4:GetDeviceVariable(_, var)
   return roomVars[var]
 end
