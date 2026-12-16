@@ -733,12 +733,12 @@ function OnDriverLateInit()
   gInitialized = true
   UpdateProperty("Driver Status", "Ready")
   --#ifdef DRIVERCENTRAL
-  drivercentral:startGate(function(licensed)
+  drivercentral:startGate(diagnostics:wrap(function(licensed)
     if licensed then
       UpdateProperty("Driver Status", "Ready")
     end
     startConnection()
-  end)
+  end, "LicenseGate"))
   if not drivercentral:licensed() then
     return
   end
