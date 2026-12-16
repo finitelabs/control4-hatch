@@ -136,18 +136,17 @@ local function playFavorite()
   ReceivedFromProxy(binding("HATCH_VOLUME"), "ENTITY_COMMAND", { body = body })
 end
 
---- Whether the sound machine is told to take its room while a Hatch Volume command runs.
-local function takesRoom(body)
+--- What the sound machine is told to expect while a Hatch Volume command runs, besides state.
+local function expects(body)
   local from = #told
   ReceivedFromProxy(binding("HATCH_VOLUME"), "ENTITY_COMMAND", { body = SerializeSafe(body) })
-  local takes = 0
+  local out = {}
   for i = from + 1, #told do
-    if told[i].command == "TAKE_ROOM" then
-      T.eq("only the sound machine is told", told[i].id, binding("HATCH_MEDIA"))
-      takes = takes + 1
+    if told[i].id == binding("HATCH_MEDIA") and told[i].command ~= "UPDATE_STATE" then
+      out[#out + 1] = told[i].command
     end
   end
-  return takes == 1
+  return table.concat(out, ", ")
 end
 
 T.section("A start frees the WebSocket binding addresses an earlier run left")
@@ -162,13 +161,13 @@ do
   T.eq("and the favorite goes out", published, before + 1)
 end
 
-T.section("A Hatch Volume On that plays something has the sound machine take its room")
+T.section("A Hatch Volume tells the sound machine what it started or stopped")
 do
-  T.eq("a favorite", takesRoom({ command = "on", favoriteId = FAVORITE.id }), true)
-  T.eq("a sound", takesRoom({ command = "on", soundId = 3, brightness = 40 }), true)
-  T.eq("a sound the device doesn't have", takesRoom({ command = "on", soundId = 99, brightness = 40 }), false)
-  T.eq("a volume change", takesRoom({ command = "setBrightness", brightness = 40 }), false)
-  T.eq("an off", takesRoom({ command = "off" }), false)
+  T.eq("a favorite", expects({ command = "on", favoriteId = FAVORITE.id }), "TAKE_ROOM")
+  T.eq("a sound", expects({ command = "on", soundId = 3, brightness = 40 }), "TAKE_ROOM")
+  T.eq("a sound the device doesn't have", expects({ command = "on", soundId = 99, brightness = 40 }), "")
+  T.eq("a volume change", expects({ command = "setBrightness", brightness = 40 }), "")
+  T.eq("an off", expects({ command = "off" }), "EXPECT_STOP")
 end
 
 T.section("Once the connection drops, a companion is told the account is disconnected")
@@ -187,7 +186,8 @@ do
   local before = published
   T.eq("a favorite that cannot go out shows no level", toldTo("HATCH_VOLUME", playFavorite), "")
   T.eq("and nothing is published", published, before)
-  T.eq("nor does it take the room", takesRoom({ command = "on", favoriteId = FAVORITE.id }), false)
+  T.eq("nor does it take the room", expects({ command = "on", favoriteId = FAVORITE.id }), "")
+  T.eq("and an off says nothing", expects({ command = "off" }), "")
 end
 
 T.section("A connection the driver restarts itself tells a companion it is disconnected while it comes up")

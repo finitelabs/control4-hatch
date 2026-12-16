@@ -153,10 +153,10 @@ end
 local takingRoom = false
 
 --- Take this driver's own room, as a Navigator pick does, for a start Control4
---- asked for with no room named.
+--- asked for with no room named. An offline Hatch can't play, so it takes nothing.
 local function takeOwnRoom()
   local room = tonumber(C4:RoomGetId())
-  if not room then
+  if not room or state.online == false then
     return
   end
   -- A yield still open from the last source would keep the next stop from
@@ -616,6 +616,9 @@ function ReceivedFromProxy(idBinding, strCommand, tParams)
       -- still being reported must not release the room.
       setIntent(true)
       takeOwnRoom()
+    elseif strCommand == "EXPECT_STOP" then
+      -- The Hatch Volume stopped playback.
+      setIntent(false)
     elseif strCommand == "UPDATE_DISCONNECT" then
       -- Mark the cached state unreachable rather than only relabeling the
       -- property. Left alone it keeps feeding the now-playing card and the

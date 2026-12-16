@@ -166,6 +166,36 @@ EC.Play_Sound({ Sound = "Gone" })
 EC.Play_Favorite({ Favorite = "Gone" })
 T.eq("the TV keeps the room", log(), "")
 
+T.section("A start while the Hatch or its account is offline takes nothing")
+for _, start in ipairs(STARTS) do
+  idle(HELD_BY_TV)
+  ReceivedFromProxy(COORD_BINDING, "UPDATE_DISCONNECT", {})
+  start.run()
+  T.eq(start.name .. " leaves the room on the TV", log(), start.command or "")
+  T.eq("and the TV holds it", roomVars[SELECTED], TV)
+end
+
+T.section("A Hatch Volume off right after its on releases the room at once")
+idle(HELD_BY_TV)
+ReceivedFromProxy(COORD_BINDING, "TAKE_ROOM", {})
+pushState(true)
+sent = {}
+ReceivedFromProxy(COORD_BINDING, "EXPECT_STOP", {})
+pushState(true)
+T.eq("a late playing report changes nothing", log(), "")
+pushState(false)
+T.eq("the stop releases it", sent[1], "room off")
+
+T.section("A Hatch Volume on right after its off keeps the room")
+idle(FREE)
+pushState(true)
+sent = {}
+ReceivedFromProxy(COORD_BINDING, "EXPECT_STOP", {})
+ReceivedFromProxy(COORD_BINDING, "TAKE_ROOM", {})
+pushState(false)
+pushState(true)
+T.eq("the late stop report changes nothing", log(), "")
+
 T.section("A start on the device or in the Hatch app takes a free room only")
 for _, case in ipairs({
   { name = "a free room", room = FREE, want = "select" },
