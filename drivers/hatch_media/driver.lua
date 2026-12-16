@@ -147,6 +147,11 @@ local function selectAudioIn(rooms)
   end
 end
 
+--- Set while takeOwnRoom runs. Its ROOM_OFF turns off every device the room
+--- used since it came on, the Hatch too, before the send returns; stopping then
+--- would end a play the Hatch Volume already sent.
+local takingRoom = false
+
 --- Take this driver's own room, as a Navigator pick does, for a start Control4
 --- asked for with no room named.
 local function takeOwnRoom()
@@ -158,7 +163,9 @@ local function takeOwnRoom()
   -- releasing the room.
   endYield()
   if tostring(C4:GetDeviceVariable(room, ROOM_VAR_SELECTED_DEVICE)) ~= tostring(C4:GetProxyDevices()) then
+    takingRoom = true
     selectAudioIn({ room })
+    takingRoom = false
   end
 end
 
@@ -649,7 +656,9 @@ function ReceivedFromProxy(idBinding, strCommand, tParams)
     end
     return
   elseif strCommand == "STOP" or strCommand == "PAUSE" or strCommand == "OFF" then
-    entityCommand({ command = "stop" })
+    if not takingRoom then
+      entityCommand({ command = "stop" })
+    end
     return
   elseif strCommand == "SET_VOLUME_LEVEL" then
     local level = tonumber(tParams.LEVEL or tParams.Volume or tParams.VOLUME)

@@ -26,6 +26,9 @@ local OFF_TV_SELECTED = { [SELECTED] = TV, [AUDIO] = "0", [POWER] = "0" }
 Properties["Driver Status"] = ""
 
 local roomVars, sent, onSelected
+--- Whether the room turned the Hatch on since it was last off. A room off then turns it off too, whatever holds the room,
+--- before the send returns, as a controller does (OS 4.3.0, 2026-12-16).
+local hatchOn
 
 --- Puts the room in a state, telling the driver's watch when the selected device changes.
 local function setRoom(vars)
@@ -56,10 +59,16 @@ end
 function C4:SendToDevice(id, command)
   if command == "SELECT_AUDIO_DEVICE" then
     sent[#sent + 1] = id == ROOM and "select" or "select in " .. tostring(id)
+    hatchOn = true
     setRoom(HELD_BY_HATCH)
   elseif command == "ROOM_OFF" then
     sent[#sent + 1] = id == ROOM and "room off" or "room off in " .. tostring(id)
     setRoom(OFF)
+    if hatchOn then
+      hatchOn = false
+      ReceivedFromProxy(5001, "OFF", {})
+      ReceivedFromProxy(5002, "OFF", {})
+    end
   end
 end
 
@@ -73,7 +82,7 @@ end
 
 --- The driver as it starts, with the room in `room` and nothing heard from the account yet.
 local function load(room)
-  onSelected, sent, roomVars = nil, {}, nil
+  onSelected, sent, roomVars, hatchOn = nil, {}, nil, false
   setRoom(room)
   ShimDofileBuild(HERE .. "../drivers/hatch_media/driver.lua", "oss")
   function RegisterVariableListener(_, _, callback)
@@ -213,7 +222,14 @@ for _, start in ipairs(STARTS) do
   ShimFireTimers()
   sent = {}
   pushState(false)
-  T.eq("a later stop on the device releases the room", log(), "room off")
+  T.eq("a later stop on the device releases the room", sent[1], "room off")
+
+  idle(FREE)
+  pushState(true)
+  start.run()
+  sent = {}
+  ReceivedFromProxy(5001, "OFF", {})
+  T.eq("an off pressed after it still stops the Hatch", log(), "stop")
 end
 
 T.finish()
