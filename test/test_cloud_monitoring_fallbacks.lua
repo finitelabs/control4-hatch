@@ -1,5 +1,5 @@
 -- With Cloud Monitoring on, an error the Hatch drivers' fallback paths catch is reported: a WebSocket callback (the
--- module runs each in a pcall of its own), the socket failing to open or to close, an auth chain or a catalog fetch
+-- module hands what it raises to ON_HANDLER_ERROR), the socket failing to open or to close, an auth chain or a catalog fetch
 -- that fails other than over HTTP, and the Sound Machine's late init steps. An HTTP failure is not reported.
 --
 -- Run from the driver root:
@@ -25,6 +25,7 @@ local HERE = debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"
 -- be written.
 local reported = {}
 diagnostics._enabled = true
+diagnostics:_installHooks()
 Properties["Cloud Monitoring"] = "Enabled" -- what each late init reads it from
 function diagnostics:_writeErrorLog(message, _, source)
   reported[#reported + 1] = source .. ": " .. tostring(message):gsub("^.-:%d+: ", "")
@@ -97,28 +98,28 @@ do
     reports(function()
       ws.Established(ws)
     end),
-    { "Hatch.WsEstablished: established boom" }
+    { "WebSocket.Established: established boom" }
   )
   T.eq(
     "a message",
     reports(function()
       ws.ProcessMessage(ws, "\208\0")
     end),
-    { "Hatch.WsMessage: frame boom" }
+    { "WebSocket.ProcessMessage: frame boom" }
   )
   T.eq(
     "a close by the server",
     reports(function()
       ws.ClosedByRemote(ws)
     end),
-    { "Hatch.WsClosedByRemote: closed boom" }
+    { "WebSocket.ClosedByRemote: closed boom" }
   )
   T.eq(
     "the network dropping",
     reports(function()
       ws.Offline(ws)
     end),
-    { "Hatch.WsOffline: closed boom" }
+    { "WebSocket.Offline: closed boom" }
   )
   conn.onWsEstablished, conn.onWsMessage, conn.onWsClosed = nil, nil, nil
 

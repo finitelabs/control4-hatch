@@ -236,13 +236,6 @@ function Connection:openSocket(creds)
         end
         self:onWsClosed("offline")
       end
-      --#ifdef DRIVERCENTRAL
-      -- The WebSocket module runs each in a pcall of its own that only prints what it raises.
-      established = diagnostics:wrap(established, "Hatch.WsEstablished")
-      message = diagnostics:wrap(message, "Hatch.WsMessage")
-      closedByRemote = diagnostics:wrap(closedByRemote, "Hatch.WsClosedByRemote")
-      offline = diagnostics:wrap(offline, "Hatch.WsOffline")
-      --#endif
       ws:SetEstablishedFunction(established)
       ws:SetProcessMessageFunction(message)
       ws:SetClosedByRemoteFunction(closedByRemote)
