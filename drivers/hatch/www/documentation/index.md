@@ -188,17 +188,26 @@ documentation for setting it up.
 
 ## Driver Setup
 
-Add the Hatch account driver first and enter your account credentials, then add
-the companion drivers for the device to the room it is in and bind each to the
-matching connection on the account driver.
+Add the Hatch account driver first and enter your account credentials. The
+driver adds a **Hatch Sound Machine** and a **Hatch Night Light** for each
+device and binds them.
 
 1. Add the **Hatch** account driver to your project.
 1. Enter your Hatch account **Email** and **Password**. The driver connects to
    the Hatch cloud and populates **Connection Status** and the discovered
    **Devices**.
-1. Add a **Hatch Sound Machine**, **Hatch Night Light** and/or **Hatch Volume**
-   to the room with the device, and bind each one's `Hatch Device` connection to
-   the matching device connection exposed by the account driver.
+1. The first time the account lists a device, the driver adds a **Hatch Sound
+   Machine** for it and, on every model but the Rest Mini, a **Hatch Night
+   Light**, and binds each to the device's connection. Each is named after the
+   device, as "Nursery Sound Machine", and goes in the account driver's room;
+   move it to the device's room afterwards. A companion driver bound to nothing
+   that already has that name is bound again instead of adding another. The
+   driver does this once for each device: a companion driver you delete isn't
+   added back unless you run [`Auto Setup`](#auto-setup), and a device added to
+   the account later gets its own the next time the driver connects.
+1. To add one by hand instead, or a **Hatch Volume**, which is never added by
+   itself, add it to the room with the device and bind its `Hatch Device`
+   connection to the matching device connection exposed by the account driver.
 
 Each companion driver includes its own documentation accessible from within
 Composer Pro. Refer to the individual driver documentation for its property,
@@ -323,9 +332,18 @@ Channel.
 
 Drops and re-establishes the connection to the Hatch cloud.
 
+#### Auto Setup
+
+Adds a **Hatch Sound Machine** and a **Hatch Night Light** for every device that
+doesn't have one, as the driver does by itself for a new device, and binds them.
+A companion driver bound to nothing that has the name a new one would get is
+bound again instead. Run it to bring back a companion driver you deleted.
+
 #### Reset Driver
 
-Clears the driver's stored state and reconnects.
+Clears the driver's stored state and reconnects. Every device then gets its
+companion drivers again, as on a new driver: a companion driver left with the
+name it was given is bound again, so none is doubled.
 
 <!-- #ifdef DRIVERCENTRAL -->
 
