@@ -22,6 +22,7 @@ JSON = require("JSON")
 
 local log = require("lib.logging")
 local bindings = require("lib.bindings")
+local companions = require("lib.companions")
 local Api = require("hatch.api")
 local Connection = require("hatch.connection")
 local Device = require("hatch.device")
@@ -440,6 +441,120 @@ local function setupDeviceBindings(device)
 end
 
 --------------------------------------------------------------------------------
+-- Companion setup
+--------------------------------------------------------------------------------
+
+--- The companion each device's sound machine and night light takes, on its own connection. The Hatch Volume is added
+--- by hand.
+local COMPANIONS = {
+  { namespace = NS_MEDIA, file = "hatch_media.c4z", consumer = 6001, suffix = " Sound Machine" },
+  { namespace = NS_LIGHT, file = "hatch_light.c4z", consumer = 5002, suffix = " Night Light" },
+}
+
+--- What each device's sound machine and night light needs from lib.companions, by name.
+--- @return CompanionNeed[]
+local function companionNeeds()
+  local needs = {}
+  for thing, device in pairs(devicesByThing) do
+    for _, companion in ipairs(COMPANIONS) do
+      local binding = bindings:getDynamicBinding(companion.namespace, thing)
+      if binding then
+        needs[#needs + 1] = {
+          binding = binding.bindingId,
+          file = companion.file,
+          consumer = companion.consumer,
+          class = companion.namespace,
+          name = (device.name or thing) .. companion.suffix,
+          key = companion.namespace .. ":" .. thing,
+        }
+      end
+    end
+  end
+  table.sort(needs, function(a, b)
+    return a.name < b.name
+  end)
+  return needs
+end
+
+--- The keys of the connections a companion could take that this item already has, for companions:begin.
+--- @return string[]
+local function knownCompanions()
+  local known = {}
+  for _, companion in ipairs(COMPANIONS) do
+    for thing in pairs(bindings:getDynamicBindings(companion.namespace)) do
+      known[#known + 1] = companion.namespace .. ":" .. tostring(thing)
+    end
+  end
+  return known
+end
+
+--- Gives each device's sound machine and night light their companion drivers, named after the device, in this
+--- driver's room, connected. By itself, only devices not set up before get them, so a companion the integrator deletes
+--- stays deleted; Auto Setup gives every one a companion, and takes a companion bound to nothing that has the name it
+--- would give.
+--- @param auto? boolean Whether this driver started it, not the action.
+--- @return boolean started Whether a setup started: not while another runs or before the account has listed devices.
+local function addCompanions(auto)
+  if companions.running then
+    if not auto then
+      log:info("Auto Setup is already running")
+    end
+    return false
+  end
+  --#ifdef DRIVERCENTRAL
+  if not drivercentral:licensed() then
+    if not auto then
+      UpdateProperty("Driver Status", drivercentral.UNLICENSED_STATUS)
+    end
+    return false
+  end
+  --#endif
+  if not (connection and connection:isConnected()) then
+    if not auto then
+      UpdateProperty("Driver Status", "Connect to the Hatch account before adding companion drivers")
+    end
+    return false
+  end
+  local options = {
+    spares = "named",
+    progress = function(done, total)
+      UpdateProperty("Driver Status", string.format("Adding companion driver %d of %d...", done, total))
+    end,
+  }
+  local needs = companionNeeds()
+  local run = auto and companions:setupNew(needs, options) or companions:setup(needs, options)
+  run:next(function(result)
+    log:info(
+      "Auto Setup: %d kept, %d bound again, %d spares, %d added, %d failed",
+      result.kept,
+      result.rebound,
+      result.spares,
+      result.added,
+      result.failed
+    )
+    if #result.missing > 0 then
+      UpdateProperty("Driver Status", "Not on the controller: " .. table.concat(result.missing, ", "))
+    elseif result.failed > 0 then
+      UpdateProperty("Driver Status", string.format("%d companion drivers were not added", result.failed))
+    else
+      UpdateProperty("Driver Status", "Ready")
+    end
+  end, function(err)
+    log:warn("Auto Setup failed: %s", err)
+  end)
+  return true
+end
+
+--- Sets up the devices listed for the first time; after the setup running, if one is.
+local function autoAddCompanions()
+  if companions.running then
+    SetTimer("AddCompanions", 10 * ONE_SECOND, autoAddCompanions)
+  else
+    addCompanions(true)
+  end
+end
+
+--------------------------------------------------------------------------------
 -- Catalog
 --------------------------------------------------------------------------------
 
@@ -631,6 +746,7 @@ local function startConnection()
       -- Clear any lingering "Coordinator offline" on the companions. Shadow state
       -- may be a moment behind, but a reconnect should not leave them stuck.
       pushAllState()
+      autoAddCompanions()
       log:info("Hatch connected; %d device(s)", #devices)
     end,
     onShadow = function(thing, reported, _desired)
@@ -727,6 +843,7 @@ function OnDriverLateInit()
   if not CheckMinimumVersion("Driver Status") then
     return
   end
+  companions:begin(knownCompanions())
 
   -- The router runs each handler in its own xpcall and reports its error, so the rest still run.
   for p, _ in pairs(Properties) do
@@ -864,6 +981,11 @@ function EC.Reconnect(_params)
   startConnection()
 end
 
+function EC.Auto_Setup(_params)
+  log:trace("EC.Auto_Setup()")
+  addCompanions()
+end
+
 function EC.Reset_Driver(params)
   if params and params["Are You Sure?"] == "Yes" then
     if connection then
@@ -873,6 +995,7 @@ function EC.Reset_Driver(params)
     bindings:deleteAllBindings(NS_MEDIA)
     bindings:deleteAllBindings(NS_LIGHT)
     bindings:deleteAllBindings(NS_VOLUME)
+    companions:reset()
     --#ifdef DRIVERCENTRAL
     UpdateProperty("Cloud Monitoring", "Enabled", true)
     --#endif
