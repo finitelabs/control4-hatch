@@ -185,4 +185,15 @@ EC.Reconnect()
 EC.Auto_Setup({})
 T.eq("Driver Status", status, "Connect to the Hatch account before adding companion drivers")
 
+T.section("Auto Setup in a DriverCentral build with no license says so")
+ShimDofileBuild(HERE .. "../drivers/hatch/driver.lua", "drivercentral")
+local drivercentral = require("lib.drivercentral")
+local licensed = drivercentral.licensed
+drivercentral.licensed = function()
+  return false
+end
+EC.Auto_Setup({})
+drivercentral.licensed = licensed
+T.eq("Driver Status", status, drivercentral.UNLICENSED_STATUS)
+
 T.finish()

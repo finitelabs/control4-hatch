@@ -501,6 +501,14 @@ local function addCompanions(auto)
     end
     return false
   end
+  --#ifdef DRIVERCENTRAL
+  if not drivercentral:licensed() then
+    if not auto then
+      UpdateProperty("Driver Status", drivercentral.UNLICENSED_STATUS)
+    end
+    return false
+  end
+  --#endif
   if not (connection and connection:isConnected()) then
     if not auto then
       UpdateProperty("Driver Status", "Connect to the Hatch account before adding companion drivers")
