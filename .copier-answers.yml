@@ -6,7 +6,7 @@ dc_pid: 1009
 distributions:
 - oss
 - drivercentral
-embedded_drivers: ''
+embedded_drivers: hatch:hatch_light,hatch_media,hatch_volume
 extra_build_secrets: ''
 extra_required_checks: ''
 github_org: finitelabs

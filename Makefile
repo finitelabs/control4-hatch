@@ -329,6 +329,7 @@ docs-extra: $(VENV_STAMP)
 # squished .lua goes to source/ via the squishy Output path (see gen-squishy.lua),
 # so both subfolders are created up front. preprocess.py writes
 # build/<build>/.encrypted for a DriverCentral build or one it substituted a secret into.
+# A host in embedded_drivers is packaged after the rest, with the .c4z of each driver it names in its c4z/ folder.
 # Each oss package carries LICENSE, which preprocess.py lists in its build copy of driver.c4zproj.
 # Each driver's squished source must load with only the modules it bundles (tools/check-loads.lua), checked before an
 # encrypted build removes it.
@@ -337,11 +338,31 @@ package: $(VENV_STAMP) $(PACKAGER) ## Create .c4z driver packages
 		mkdir -p "dist/$$build/c4z" "dist/$$build/source"; \
 		for driver_dir in build/$$build/drivers/*/; do \
 			dir=$$(basename "$$driver_dir"); \
+			case "$$dir" in hatch) continue ;; esac; \
 			pwd_saved="$$(pwd)"; \
 			cd "build/$$build/drivers/$$dir" && \
 			"$$pwd_saved/$(VENV_PY)" "$$pwd_saved/$(PACKAGER)" . "$$pwd_saved/dist/$$build/c4z" driver.c4zproj && \
 			cd "$$pwd_saved" || exit 1; \
 		done; \
+		host="build/$$build/drivers/hatch"; \
+		[ -d "$$host" ] || { echo "embedded_drivers names hatch, which $$build has no driver folder for"; exit 1; }; \
+		mkdir -p "$$host/c4z"; \
+		[ -d "build/$$build/drivers/hatch_light" ] || { echo "embedded_drivers names hatch_light, which $$build has no driver folder for"; exit 1; }; \
+		archive=$$($(VENV_PY) tools/package.py c4z-filename "build/$$build/drivers/hatch_light/driver.c4zproj") || exit 1; \
+		cp "dist/$$build/c4z/$$archive" "$$host/c4z/" || exit 1; \
+		[ -d "build/$$build/drivers/hatch_media" ] || { echo "embedded_drivers names hatch_media, which $$build has no driver folder for"; exit 1; }; \
+		archive=$$($(VENV_PY) tools/package.py c4z-filename "build/$$build/drivers/hatch_media/driver.c4zproj") || exit 1; \
+		cp "dist/$$build/c4z/$$archive" "$$host/c4z/" || exit 1; \
+		[ -d "build/$$build/drivers/hatch_volume" ] || { echo "embedded_drivers names hatch_volume, which $$build has no driver folder for"; exit 1; }; \
+		archive=$$($(VENV_PY) tools/package.py c4z-filename "build/$$build/drivers/hatch_volume/driver.c4zproj") || exit 1; \
+		cp "dist/$$build/c4z/$$archive" "$$host/c4z/" || exit 1; \
+		sed 's#<Items>#<Items><Item type="dir" c4zDir="c4z" name="c4z" recurse="true" exclude="false"/>#' \
+			"$$host/driver.c4zproj" > "$$host/driver.embed.c4zproj"; \
+		grep -q 'c4zDir="c4z"' "$$host/driver.embed.c4zproj" || { echo "$$host/driver.c4zproj has no <Items> to add c4z/ to"; exit 1; }; \
+		pwd_saved="$$(pwd)"; \
+		cd "$$host" && \
+		"$$pwd_saved/$(VENV_PY)" "$$pwd_saved/$(PACKAGER)" . "$$pwd_saved/dist/$$build/c4z" driver.embed.c4zproj && \
+		cd "$$pwd_saved" || exit 1; \
 		for driver_dir in build/$$build/drivers/*/; do \
 			dir=$$(basename "$$driver_dir"); \
 			(cd "$$driver_dir" && luajit ../../../../tools/check-loads.lua "../../../../dist/$$build/source/$$dir.lua") \
