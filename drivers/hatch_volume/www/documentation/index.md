@@ -107,7 +107,9 @@ driver to the Volume connection exposed by the account driver.
 
 1. Add the Hatch account driver and enter your account credentials. Wait for its
    Connection Status to report the discovered devices.
-1. Add the Hatch Volume driver to the room that has the Hatch device.
+1. Install `hatch_volume.c4z` from the same download as the Hatch account
+   driver, then add the Hatch Volume driver to the room that has the Hatch
+   device.
 1. In Connections, bind this driver's `Hatch Device` connection to the matching
    `Volume` connection on the Hatch account driver.
 1. The driver will synchronize its state once bound.

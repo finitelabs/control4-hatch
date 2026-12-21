@@ -28,6 +28,12 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Added the Auto Setup action, which adds the companion drivers for every device
   that has none.
 
+### Changed
+
+- Changed the Hatch driver to include the Hatch Sound Machine and Hatch Night
+  Light, so one file is installed. Updating it updates its companion drivers
+  too, including the Hatch Volume.
+
 ### Fixed
 
 - Fixed a Hatch light jumping to the end of its fade when a button is held

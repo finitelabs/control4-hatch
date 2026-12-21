@@ -101,7 +101,9 @@ add it to the room's audio.
 
 1. Add the Hatch account driver and enter your account credentials. Wait for its
    Connection Status to report the discovered devices.
-1. Add the Hatch Sound Machine driver to the room that has the Hatch device.
+1. Install `hatch_media.c4z` from the same download as the Hatch account driver,
+   then add the Hatch Sound Machine driver to the room that has the Hatch
+   device.
 1. In Connections, bind this driver's `Hatch Device` connection to the matching
    `Sound Machine` connection on the Hatch account driver.
 1. Bind this driver's `Audio End-Point` connection to the room's audio end point

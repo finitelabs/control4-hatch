@@ -156,10 +156,12 @@ documentation for setting it up.
 1. Download the latest `control4-hatch.zip` from
    [DriverCentral](https://drivercentral.io/platforms/control4-drivers/audio-video/hatch).
 
-1. Extract and install the desired `.c4z` driver files.
+1. Extract and install `hatch_account.c4z`. The **Hatch Sound Machine** and
+   **Hatch Night Light** come with it. To use the **Hatch Volume**, install
+   `hatch_volume.c4z` too.
 
-1. Use the "Search" tab in Composer Pro to find the driver by name and add it to
-   your project.
+1. Use the "Search" tab in Composer Pro to find the **Hatch** driver and add it
+   to your project.
 
 1. Select the newly added driver in the "System Design" tab. You will notice
    that the `Cloud Status` reflects the license state. If you have purchased a
@@ -179,10 +181,12 @@ documentation for setting it up.
 1. Download the latest `control4-hatch.zip` from
    [Github](https://github.com/finitelabs/control4-hatch/releases/latest).
 
-1. Extract and install the desired `.c4z` driver files.
+1. Extract and install `hatch.c4z`. The **Hatch Sound Machine** and **Hatch
+   Night Light** come with it. To use the **Hatch Volume**, install
+   `hatch_volume.c4z` too.
 
-1. Use the "Search" tab in Composer Pro to find the driver by name and add it to
-   your project.
+1. Use the "Search" tab in Composer Pro to find the **Hatch** driver and add it
+   to your project.
 
 <!-- #endif -->
 
@@ -206,8 +210,9 @@ device and binds them.
    added back unless you run [`Auto Setup`](#auto-setup), and a device added to
    the account later gets its own the next time the driver connects.
 1. To add one by hand instead, or a **Hatch Volume**, which is never added by
-   itself, add it to the room with the device and bind its `Hatch Device`
-   connection to the matching device connection exposed by the account driver.
+   itself, install its `.c4z` from the same download, add it to the room with
+   the device and bind its `Hatch Device` connection to the matching device
+   connection exposed by the account driver.
 
 Each companion driver includes its own documentation accessible from within
 Composer Pro. Refer to the individual driver documentation for its property,

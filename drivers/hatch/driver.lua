@@ -23,6 +23,7 @@ JSON = require("JSON")
 local log = require("lib.logging")
 local bindings = require("lib.bindings")
 local companions = require("lib.companions")
+local embedded = require("lib.embedded")
 local Api = require("hatch.api")
 local Connection = require("hatch.connection")
 local Device = require("hatch.device")
@@ -844,6 +845,7 @@ function OnDriverLateInit()
     return
   end
   companions:begin(knownCompanions())
+  embedded:install()
 
   -- The router runs each handler in its own xpcall and reports its error, so the rest still run.
   for p, _ in pairs(Properties) do
