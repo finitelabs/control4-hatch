@@ -15,6 +15,7 @@ JSON = require("JSON")
 local log = require("lib.logging")
 local conditionals = require("lib.conditionals")
 local Favorites = require("hatch.favorites")
+local variableListeners = require("lib.variable-listeners")
 --#ifdef DRIVERCENTRAL
 local drivercentral = require("lib.drivercentral")
 local updateSettings = require("lib.update-settings")
@@ -176,7 +177,7 @@ local function watchRoomSelection()
   if not room then
     return
   end
-  RegisterVariableListener(room, ROOM_VAR_SELECTED_DEVICE, function(_idDevice, _idVariable, strValue)
+  variableListeners.register(room, ROOM_VAR_SELECTED_DEVICE, function(_idDevice, _idVariable, strValue)
     local selectedNow = tostring(strValue)
     local mine = tostring(C4:GetProxyDevices())
     -- 0 means the room went off, which already reaches us as a proxy OFF; only
