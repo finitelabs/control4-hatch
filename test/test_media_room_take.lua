@@ -186,6 +186,14 @@ do
   OnDriverLateInit("DIT_ADDED")
   director.add(ROOM, SELECTED, HATCH)
   T.truthy("it is listened to again", director.listening(ROOM, SELECTED))
+
+  director.set(ROOM, SELECTED, TV)
+  pushState(true)
+  sent = {}
+  director.add(ROOM, SELECTED, TV)
+  T.eq("the source it already named doesn't stop a Hatch started from its app", log(), "")
+  director.set(ROOM, SELECTED, MUSIC)
+  T.eq("a switch to another one does", log(), "stop")
 end
 
 T.section("A start while the Hatch or its account is offline takes nothing")
