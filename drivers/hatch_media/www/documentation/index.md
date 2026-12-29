@@ -42,7 +42,7 @@ endpoint, so no external amplifier or matrix is required.
 - [Features](#features)
 - [Compatibility](#compatibility)
 - [Installer Setup](#installer-setup)
-  - [Adding the Driver](#adding-the-driver)
+  - [Adding the Driver by Hand](#adding-the-driver-by-hand)
   - [Driver Properties](#driver-properties)
     <!-- #ifdef DRIVERCENTRAL -->
     - [Cloud Settings](#cloud-settings)
@@ -93,11 +93,15 @@ favorites come from the device's own catalog.
 # <span style="color:#13294C">Installer Setup</span>
 
 Refer to the main Hatch driver documentation for account setup. Once the account
-driver is configured and connected to your Hatch devices, bind the Hatch Sound
-Machine driver to the Sound Machine connection exposed by the account driver and
-add it to the room's audio.
+driver connects to your Hatch devices, it adds a Hatch Sound Machine for each
+one and binds it. Move it to the room that has the device, and bind its
+`Audio End-Point` connection to the room's audio end point so the room can
+listen to it.
 
-## Adding the Driver
+## Adding the Driver by Hand
+
+Run the account driver's **Auto Setup** action to bring back a Hatch Sound
+Machine you deleted, or add one by hand:
 
 1. Add the Hatch account driver and enter your account credentials. Wait for its
    Connection Status to report the discovered devices.

@@ -209,6 +209,8 @@ device and binds them.
    driver does this once for each device: a companion driver you delete isn't
    added back unless you run [`Auto Setup`](#auto-setup), and a device added to
    the account later gets its own the next time the driver connects.
+1. Bind each **Hatch Sound Machine**'s `Audio End-Point` connection to the audio
+   end point of the device's room, so the room can listen to it.
 1. To add one by hand instead, or a **Hatch Volume**, which is never added by
    itself, install its `.c4z` from the same download, add it to the room with
    the device and bind its `Hatch Device` connection to the matching device

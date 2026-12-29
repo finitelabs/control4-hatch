@@ -141,6 +141,8 @@ device and binds them.
    driver does this once for each device: a companion driver you delete isn't
    added back unless you run [`Auto Setup`](#auto-setup), and a device added to
    the account later gets its own the next time the driver connects.
+1. Bind each **Hatch Sound Machine**'s `Audio End-Point` connection to the audio
+   end point of the device's room, so the room can listen to it.
 1. To add one by hand instead, or a **Hatch Volume**, which is never added by
    itself, install its `.c4z` from the same download, add it to the room with
    the device and bind its `Hatch Device` connection to the matching device
@@ -258,7 +260,7 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
-## Unreleased
+## v20261229 - 2026-12-29
 
 ### Added
 
@@ -268,12 +270,6 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Added the Auto Setup action, which adds the companion drivers for every device
   that has none.
 
-### Changed
-
-- Changed the Hatch driver to include the Hatch Sound Machine and Hatch Night
-  Light, so one file is installed. Updating it updates its companion drivers
-  too, including the Hatch Volume.
-
 ### Fixed
 
 - Fixed a Hatch light jumping to the end of its fade when a button is held
@@ -281,6 +277,12 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   is released.
 - Fixed a Hatch light turning off again on a Toggle press that should turn it
   on, when it is in a load group that keeps its loads in sync.
+
+### Changed
+
+- Changed the Hatch driver to include the Hatch Sound Machine and Hatch Night
+  Light, so one file is installed. Updating it updates its companion drivers
+  too, including the Hatch Volume.
 
 ## v20261216 - 2026-12-16
 

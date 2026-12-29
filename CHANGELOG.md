@@ -18,7 +18,7 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
-## Unreleased
+## v20261229 - 2026-12-29
 
 ### Added
 
@@ -28,12 +28,6 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Added the Auto Setup action, which adds the companion drivers for every device
   that has none.
 
-### Changed
-
-- Changed the Hatch driver to include the Hatch Sound Machine and Hatch Night
-  Light, so one file is installed. Updating it updates its companion drivers
-  too, including the Hatch Volume.
-
 ### Fixed
 
 - Fixed a Hatch light jumping to the end of its fade when a button is held
@@ -41,6 +35,12 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
   is released.
 - Fixed a Hatch light turning off again on a Toggle press that should turn it
   on, when it is in a load group that keeps its loads in sync.
+
+### Changed
+
+- Changed the Hatch driver to include the Hatch Sound Machine and Hatch Night
+  Light, so one file is installed. Updating it updates its companion drivers
+  too, including the Hatch Volume.
 
 ## v20261216 - 2026-12-16
 
