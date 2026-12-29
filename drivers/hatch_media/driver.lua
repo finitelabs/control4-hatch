@@ -15,6 +15,7 @@ JSON = require("JSON")
 local log = require("lib.logging")
 local conditionals = require("lib.conditionals")
 local Favorites = require("hatch.favorites")
+local variableListeners = require("lib.variable-listeners")
 --#ifdef DRIVERCENTRAL
 local drivercentral = require("lib.drivercentral")
 local updateSettings = require("lib.update-settings")
@@ -176,8 +177,14 @@ local function watchRoomSelection()
   if not room then
     return
   end
-  RegisterVariableListener(room, ROOM_VAR_SELECTED_DEVICE, function(_idDevice, _idVariable, strValue)
+  local selectedBefore
+  variableListeners.register(room, ROOM_VAR_SELECTED_DEVICE, function(_idDevice, _idVariable, strValue)
     local selectedNow = tostring(strValue)
+    -- A variable that was added back is heard again with the source it already named, which is no switch.
+    if selectedNow == selectedBefore then
+      return
+    end
+    selectedBefore = selectedNow
     local mine = tostring(C4:GetProxyDevices())
     -- 0 means the room went off, which already reaches us as a proxy OFF; only
     -- act on a switch to a different source.

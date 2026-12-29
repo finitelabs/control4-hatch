@@ -8,7 +8,10 @@
 
 require("c4_shim")
 require("c4_local")
+require("drivers-common-public.global.handlers")
 local T = require("testlib")
+
+local realListen = RegisterVariableListener
 
 local HERE = debug.getinfo(1, "S").source:match("@(.*[/\\])") or "./"
 local ROOM, HATCH, MUSIC, TV = 292, "2839", "500", "600"
@@ -169,6 +172,29 @@ idle(HELD_BY_TV)
 EC.Play_Sound({ Sound = "Gone" })
 EC.Play_Favorite({ Favorite = "Gone" })
 T.eq("the TV keeps the room", log(), "")
+
+T.section("The room's selected device is added back")
+do
+  idle(HELD_BY_HATCH)
+  RegisterVariableListener = realListen
+  package.loaded["lib.variable-listeners"] = nil
+  local director = require("variable_fake").install({
+    [ROOM] = { variables = { [tostring(SELECTED)] = { name = "CURRENT_SELECTED_DEVICE", value = HATCH } } },
+  })
+  ShimDofileBuild(HERE .. "../drivers/hatch_media/driver.lua", "oss")
+  OnDriverInit()
+  OnDriverLateInit("DIT_ADDED")
+  director.add(ROOM, SELECTED, HATCH)
+  T.truthy("it is listened to again", director.listening(ROOM, SELECTED))
+
+  director.set(ROOM, SELECTED, TV)
+  pushState(true)
+  sent = {}
+  director.add(ROOM, SELECTED, TV)
+  T.eq("the source it already named doesn't stop a Hatch started from its app", log(), "")
+  director.set(ROOM, SELECTED, MUSIC)
+  T.eq("a switch to another one does", log(), "stop")
+end
 
 T.section("A start while the Hatch or its account is offline takes nothing")
 for _, start in ipairs(STARTS) do
