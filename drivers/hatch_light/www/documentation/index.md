@@ -41,7 +41,7 @@ in a project.
 - [Features](#features)
 - [Compatibility](#compatibility)
 - [Installer Setup](#installer-setup)
-  - [Adding the Driver](#adding-the-driver)
+  - [Adding the Driver by Hand](#adding-the-driver-by-hand)
   - [Driver Properties](#driver-properties)
     <!-- #ifdef DRIVERCENTRAL -->
     - [Cloud Settings](#cloud-settings)
@@ -88,10 +88,13 @@ detects each device and exposes a Night Light connection for it.
 # <span style="color:#13294C">Installer Setup</span>
 
 Refer to the main Hatch driver documentation for account setup. Once the account
-driver is configured and connected to your Hatch devices, bind the Hatch Night
-Light driver to the Night Light connection exposed by the account driver.
+driver connects to your Hatch devices, it adds a Hatch Night Light for each one
+that has a night light and binds it. Move it to the room that has the device.
 
-## Adding the Driver
+## Adding the Driver by Hand
+
+Run the account driver's **Auto Setup** action to bring back a Hatch Night Light
+you deleted, or add one by hand:
 
 1. Add the Hatch account driver and enter your account credentials. Wait for its
    Connection Status to report the discovered devices.

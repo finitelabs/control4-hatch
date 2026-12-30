@@ -18,7 +18,8 @@ account, with no extra bridge or hub.
 - The night light as a Control4 light with brightness and full color, ready for
   Control4 load groups
 - One Hatch account connection shared by every device and room
-- Every device on the account found automatically
+- Every device on the account found automatically, with its Hatch Sound Machine
+  and Hatch Night Light added and connected by the Hatch driver
 - Play Sound, Play Favorite and Stop commands, and Started Playing and Stopped
   Playing events, for programming
 - Changes made in the Hatch app or on the device show in Control4 as they happen
@@ -28,7 +29,8 @@ account, with no extra bridge or hub.
 ### Hatch
 
 The account driver. Sign in once with the homeowner's Hatch account, and it
-finds every device on the account and holds one connection for all of them.
+finds every device on the account and holds one connection for all of them. It
+adds and connects a Hatch Sound Machine and a Hatch Night Light for each device.
 
 ### Hatch Sound Machine
 
