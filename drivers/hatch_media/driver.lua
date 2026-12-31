@@ -592,16 +592,24 @@ function Navigator:BrowseFavorites()
   return { List = table.concat(list) }
 end
 
+--- Take the rooms a sound or favorite was picked in. An offline Hatch can't
+--- play, so it takes nothing.
+local function takePickedRooms(rooms)
+  if state.online ~= false then
+    selectAudioIn(rooms)
+  end
+end
+
 function Navigator:PlaySound(_idBinding, _seq, args)
   if args and args.soundId then
-    selectAudioIn(parseRooms(args.extraRooms, self.roomId))
+    takePickedRooms(parseRooms(args.extraRooms, self.roomId))
     entityCommand({ command = "play", soundId = args.soundId })
   end
 end
 
 function Navigator:PlayFavorite(_idBinding, _seq, args)
   if args and args.favoriteId then
-    selectAudioIn(parseRooms(args.extraRooms, self.roomId))
+    takePickedRooms(parseRooms(args.extraRooms, self.roomId))
     entityCommand({ command = "favorite", favoriteId = args.favoriteId })
   end
 end

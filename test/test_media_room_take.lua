@@ -79,9 +79,9 @@ function C4:SendToDevice(id, command)
   end
 end
 
-local function pushState(playing)
+local function pushState(playing, online)
   ReceivedFromProxy(COORD_BINDING, "UPDATE_STATE", {
-    state = SerializeSafe({ online = true, isPlaying = playing, soundId = 1 }),
+    state = SerializeSafe({ online = online ~= false, isPlaying = playing, soundId = 1 }),
     sounds = SerializeSafe({ { id = 1, title = "Rain" } }),
     favorites = SerializeSafe({ { id = 7, name = "Bedtime" } }),
   })
@@ -202,6 +202,40 @@ for _, start in ipairs(STARTS) do
   ReceivedFromProxy(COORD_BINDING, "UPDATE_DISCONNECT", {})
   start.run()
   T.eq(start.name .. " leaves the room on the TV", log(), start.command or "")
+  T.eq("and the TV holds it", roomVars[SELECTED], TV)
+end
+
+--- A sound or favorite picked on the Hatch's screens in the room.
+local function pick(command, name, value)
+  ReceivedFromProxy(5001, command, {
+    NAVID = "nav",
+    SEQ = "1",
+    ROOMID = tostring(ROOM),
+    ARGS = string.format('<args><arg name="%s">%s</arg></args>', name, value),
+  })
+end
+
+local PICKS = {
+  { name = "A sound", command = "play", args = { "PlaySound", "soundId", "1" } },
+  { name = "A favorite", command = "favorite", args = { "PlayFavorite", "favoriteId", "7" } },
+}
+
+for _, picked in ipairs(PICKS) do
+  T.section(picked.name .. " picked in Navigator")
+  idle(HELD_BY_TV)
+  pick(unpack(picked.args))
+  T.eq("takes the room from the TV", log(), "room off, select, " .. picked.command)
+
+  idle(HELD_BY_TV)
+  ReceivedFromProxy(COORD_BINDING, "UPDATE_DISCONNECT", {})
+  pick(unpack(picked.args))
+  T.eq("leaves the room on the TV while the account is offline", log(), picked.command)
+  T.eq("and the TV holds it", roomVars[SELECTED], TV)
+
+  idle(HELD_BY_TV)
+  pushState(false, false)
+  pick(unpack(picked.args))
+  T.eq("leaves the room on the TV while the Hatch is offline", log(), picked.command)
   T.eq("and the TV holds it", roomVars[SELECTED], TV)
 end
 
