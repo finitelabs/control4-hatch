@@ -18,6 +18,13 @@ Template for a new release entry (copy below the heading, fill in, uncomment):
 - Removed
 -->
 
+## Unreleased
+
+### Fixed
+
+- Fixed picking a sound or favorite on an offline Hatch turning off the TV or
+  music in the room. The room now stays on what it was playing.
+
 ## v20261229 - 2026-12-29
 
 ### Added
